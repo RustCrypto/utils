@@ -67,4 +67,4 @@ Unless you explicitly state otherwise, any contribution intentionally submitted 
 
 [//]: # (misc)
 
-[Wycheproof]: https://github.com/google/wycheproof
+[Wycheproof]: https://github.com/C2SP/wycheproof
