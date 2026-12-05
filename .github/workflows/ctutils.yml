@@ -3,6 +3,8 @@ name: ctutils
 on:
   pull_request:
     paths:
+      - ".codecov.yml"
+      - ".github/workflows/coverage.yml"
       - ".github/workflows/ctutils.yml"
       - "cmov/**"
       - "ctutils/**"
@@ -28,6 +30,11 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
+  coverage:
+    uses: ./.github/workflows/coverage.yml
+    with:
+      crate: ctutils
+
   build:
     runs-on: ubuntu-latest
     strategy:
