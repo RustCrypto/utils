@@ -21,10 +21,6 @@ The `CtOption` type notably provides eagerly evaluated combinator methods (as op
 evaluated combinators on `Option`) which make it possible to write constant-time code using
 an idiomatic Rust style.
 
-This is an experimental next-generation constant-time library inspired by `subtle`, but for now we
-recommend you continue to stick with `subtle`. We may attempt to get some of the changes in this
-library incorporated into `subtle` for a potential v3.0.
-
 ## What makes this crate different from `subtle`?
 
 - Pervasive `const fn` support
