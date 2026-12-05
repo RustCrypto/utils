@@ -3,7 +3,9 @@ name: cmov
 on:
   pull_request:
     paths:
+      - ".codecov.yml"
       - ".github/workflows/cmov.yml"
+      - ".github/workflows/coverage.yml"
       - "cmov/**"
       - "Cargo.*"
   push:
@@ -27,6 +29,11 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
+  coverage:
+    uses: ./.github/workflows/coverage.yml
+    with:
+      crate: cmov
+
   build-no-std:
     strategy:
       matrix:

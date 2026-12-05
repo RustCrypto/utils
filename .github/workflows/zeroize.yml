@@ -3,8 +3,11 @@ name: zeroize
 on:
   pull_request:
     paths:
+      - ".codecov.yml"
+      - ".github/workflows/coverage.yml"
       - ".github/workflows/zeroize.yml"
       - "zeroize/**"
+      - "zeroize_derive/**"
       - "Cargo.*"
   push:
     branches: master
@@ -27,6 +30,11 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
+  coverage:
+    uses: ./.github/workflows/coverage.yml
+    with:
+      crate: zeroize
+
   test:
     strategy:
       matrix:
