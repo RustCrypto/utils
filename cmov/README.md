@@ -3,6 +3,7 @@
 [![Crate][crate-image]][crate-link]
 [![Docs][docs-image]][docs-link]
 [![Build Status][build-image]][build-link]
+[![Coverage][coverage-image]][coverage-link]
 ![Apache 2.0/MIT Licensed][license-image]
 ![MSRV][msrv-image]
 [![Project Chat][chat-image]][chat-link]
@@ -118,6 +119,8 @@ dual licensed as above, without any additional terms or conditions.
 [msrv-image]: https://img.shields.io/badge/rustc-1.85+-blue.svg
 [build-image]: https://github.com/RustCrypto/utils/actions/workflows/cmov.yml/badge.svg
 [build-link]: https://github.com/RustCrypto/utils/actions/workflows/cmov.yml
+[coverage-image]: https://codecov.io/gh/RustCrypto/utils/branch/master/graph/badge.svg?component=cmov
+[coverage-link]: https://app.codecov.io/gh/RustCrypto/utils/tree/master/cmov%2Fsrc
 [chat-image]: https://img.shields.io/badge/zulip-join_chat-blue.svg
 [chat-link]: https://rustcrypto.zulipchat.com/#narrow/stream/260052-utils
 
