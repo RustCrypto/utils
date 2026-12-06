@@ -55,9 +55,10 @@ macro_rules! __expand_check_macro {
         #[doc(hidden)]
         macro_rules! check {
             $(
-                ($hwcaps:expr, $name) => {
-                    (($hwcaps & $crate::aarch64::hwcaps::$hwcap) != 0)
-                };
+                ($hwcaps:expr, $name) => {{
+                    let mask = $crate::aarch64::hwcaps::$hwcap;
+                    ($hwcaps & mask) == mask
+                }};
             )*
         }
     };
