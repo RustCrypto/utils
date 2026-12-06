@@ -135,6 +135,7 @@ pub use traits::{
     ct_eq::{CtEq, CtEqSlice},
     ct_find::CtFind,
     ct_gt::CtGt,
+    ct_index::CtIndex,
     ct_lookup::CtLookup,
     ct_lt::CtLt,
     ct_neg::CtNeg,
