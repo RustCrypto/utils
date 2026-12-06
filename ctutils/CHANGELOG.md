@@ -4,6 +4,16 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## 0.4.9 (2026-12-06)
+### Changed
+- Expand supported architectures policy ([#1590])
+
+### Fixed
+- Prevent index overflow in `CtLookup` [BREAKING] ([#1629])
+
+[#1590]: https://github.com/RustCrypto/utils/pull/1590
+[#1629]: https://github.com/RustCrypto/utils/pull/1629
+
 ## 0.4.8 (2026-11-02)
 ### Security
 - Additional Thumb-1 (Cortex-M0) and RISCV32 CT hardening for non-zero comparisons ([#1582])
