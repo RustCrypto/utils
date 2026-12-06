@@ -94,6 +94,14 @@ macro_rules! composition_checks {
 composition_checks!(u32_ops, u32);
 composition_checks!(u64_ops, u64);
 
+#[checkct]
+pub fn lookup_u8_full_range() {
+    let table: [u8; 256] = core::array::from_fn(|i| u8::try_from(i).unwrap());
+    let found = black_box(table).ct_lookup(private_integer!(u8));
+    black_box(found.is_some().to_u8());
+    black_box(found.unwrap_or(0));
+}
+
 macro_rules! nonzero_comparison_checks {
     ($module:ident, $ty:ident, $int:ty) => {
         mod $module {
