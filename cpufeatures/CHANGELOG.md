@@ -5,21 +5,28 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## Unreleased
+## 0.3.2 (2026-12-09)
 ### Added
-- Detect ARM64 NEON, CRC, CSSC, BF16, SVE, LSE2, MOPS and floating-point extensions.
-- Detect ARM64 dot product, FP16, and LSE.
-- Detect ARM64 SME, FP8, FPMR, pointer authentication, and memory extensions.
-- Detect x86 AVX2 and AVX-512 extensions, XSAVE variants, ERMSB, and PREFETCHW.
-- Detect x86 RTM and check the forced-abort flag.
-- Detect x86 AVX10, APX, Key Locker, direct stores, and AMD extensions.
+- Detect the AArch64 speculation barrier (`sb`) ([#1536])
+- Expand AArch64 detection to cover NEON, CRC, SVE, SME, FP8, atomics, and other
+  floating-point and memory extensions ([#1565])
+- Expand x86 detection to cover F16C, AVX2 and AVX-512 extensions, AVX10, APX,
+  Key Locker, RTM, XSAVE variants, and AMD extensions ([#1565])
 
 ### Fixed
-- Return false for unavailable Apple capability keys.
-- Check all required ARM64 capability bits and x86 CPU and OS state.
-- Check CPUID limits before reading leaves and subleaves.
-- Require an `unsafe` context to check register state from supplied CPUID data.
-- Reject false x86 feature flags on affected Intel CPUs.
+- Require AVX2, FMA, F16C, and OS support for ZMM state when detecting AVX-512F
+  and features that imply it ([#1565])
+- Require all bits in grouped AArch64 capability checks on Linux and Android,
+  account for feature differences between cores on Exynos 9810, and handle
+  missing Apple capability keys ([#1565])
+- Check CPUID leaf and subleaf bounds, reject incorrect flags on affected Intel
+  CPUs, and reject RTM when the CPU forces transactions to abort ([#1565])
+- Require an `unsafe` context to query x86 register state using caller-supplied
+  CPUID data ([#1565])
+- Support runtime detection in `no_std` LoongArch64 consumers ([#1565])
+
+[#1536]: https://github.com/RustCrypto/utils/pull/1536
+[#1565]: https://github.com/RustCrypto/utils/pull/1565
 
 ## 0.3.1 (2026-08-26)
 ### Changed
