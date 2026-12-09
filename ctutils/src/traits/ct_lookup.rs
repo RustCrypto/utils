@@ -1,17 +1,27 @@
-use crate::{CtAssign, CtEq, CtOption};
-use core::ops::AddAssign;
+use crate::{CtAssign, CtIndex, CtOption};
 
 #[cfg(doc)]
 use core::ops::Index;
 
 /// Constant-time lookup by index, similar to the [`Index`] trait, but returning an owned result in
 /// constant-time.
+///
+/// The implementations for arrays, slices, and their allocated counterparts require [`CtIndex`].
+/// Every entry must be addressable by the index type: a `u8` index supports up to 256 entries.
+/// For arrays, this is checked at compile time when `ct_lookup` is instantiated. For slices,
+/// `Vec`, and `Box<[T]>`, this is checked at runtime.
 pub trait CtLookup<Idx> {
     /// Output type returned by the lookup operation.
     type Output: CtAssign;
 
     /// Attempt to retrieve the item at the given `index`, either returning it or the [`CtOption`]
     /// equivalent of [`None`] if the `index` was out-of-bounds.
+    ///
+    /// # Panics
+    ///
+    /// The implementations for slices and their allocated counterparts panic if the last entry's
+    /// index exceeds [`Idx::MAX`](CtIndex::MAX). This check depends only on the public table length
+    /// and index type, not on the supplied `index`.
     #[must_use]
     fn ct_lookup(&self, index: Idx) -> CtOption<Self::Output>;
 }
@@ -19,21 +29,29 @@ pub trait CtLookup<Idx> {
 impl<T, Idx> CtLookup<Idx> for [T]
 where
     T: CtAssign + Default,
-    Idx: AddAssign + CtEq + Default + From<u8>,
+    Idx: CtIndex,
 {
     type Output = T;
 
     #[inline]
+    #[track_caller]
     #[allow(clippy::arithmetic_side_effects)]
     fn ct_lookup(&self, index: Idx) -> CtOption<T> {
+        assert!(
+            self.len().saturating_sub(1) <= Idx::MAX,
+            "slice exceeds index range",
+        );
+
         let mut ret = CtOption::none();
         let mut i = Idx::default();
 
-        for item in self {
-            ret.insert_if(item, i.ct_eq(&index));
+        for (offset, item) in self.iter().enumerate() {
+            // Increment only between entries so a full-range table cannot overflow.
+            if offset != 0 {
+                i += Idx::ONE;
+            }
 
-            // TODO(tarcieri): ideally we'd prevent overflow here but there's no core `CheckedAdd`
-            i += Idx::from(1u8);
+            ret.insert_if(item, i.ct_eq(&index));
         }
 
         ret
@@ -43,29 +61,34 @@ where
 impl<T, Idx, const N: usize> CtLookup<Idx> for [T; N]
 where
     T: CtAssign + Default,
-    Idx: AddAssign + CtEq + Default + From<u8>,
+    Idx: CtIndex,
 {
     type Output = T;
 
     #[inline]
     fn ct_lookup(&self, index: Idx) -> CtOption<T> {
+        const {
+            assert!(N == 0 || N - 1 <= Idx::MAX, "array exceeds index range");
+        }
+
         self.as_slice().ct_lookup(index)
     }
 }
 
 #[cfg(feature = "alloc")]
 mod alloc {
-    use super::{AddAssign, CtAssign, CtEq, CtLookup, CtOption};
+    use super::{CtAssign, CtIndex, CtLookup, CtOption};
     use ::alloc::{boxed::Box, vec::Vec};
 
     impl<T, Idx> CtLookup<Idx> for Box<[T]>
     where
         T: CtAssign + Default,
-        Idx: AddAssign + CtEq + Default + From<u8>,
+        Idx: CtIndex,
     {
         type Output = T;
 
         #[inline]
+        #[track_caller]
         fn ct_lookup(&self, index: Idx) -> CtOption<T> {
             (**self).ct_lookup(index)
         }
@@ -74,11 +97,12 @@ mod alloc {
     impl<T, Idx> CtLookup<Idx> for Vec<T>
     where
         T: CtAssign + Default,
-        Idx: AddAssign + CtEq + Default + From<u8>,
+        Idx: CtIndex,
     {
         type Output = T;
 
         #[inline]
+        #[track_caller]
         fn ct_lookup(&self, index: Idx) -> CtOption<T> {
             self.as_slice().ct_lookup(index)
         }

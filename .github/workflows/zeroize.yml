@@ -3,8 +3,11 @@ name: zeroize
 on:
   pull_request:
     paths:
+      - ".codecov.yml"
+      - ".github/workflows/coverage.yml"
       - ".github/workflows/zeroize.yml"
       - "zeroize/**"
+      - "zeroize_derive/**"
       - "Cargo.*"
   push:
     branches: master
@@ -27,30 +30,10 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  build:
-    runs-on: ubuntu-latest
-    strategy:
-      matrix:
-        rust:
-          - 1.85.0 # MSRV
-          - stable
-        target:
-          - armv7a-none-eabi
-          - thumbv7em-none-eabi
-          - wasm32-unknown-unknown
-    steps:
-      - uses: actions/checkout@v7
-      - uses: RustCrypto/actions/cargo-cache@master
-      - uses: dtolnay/rust-toolchain@master
-        with:
-          toolchain: ${{ matrix.rust }}
-          targets: ${{ matrix.target }}
-      - run: cargo build --no-default-features --target ${{ matrix.target }}
-
-  minimal-versions:
-    uses: RustCrypto/actions/.github/workflows/minimal-versions.yml@master
+  coverage:
+    uses: ./.github/workflows/coverage.yml
     with:
-      working-directory: ${{ github.workflow }}
+      crate: zeroize
 
   test:
     strategy:
@@ -74,14 +57,6 @@ jobs:
             platform: ubuntu-latest
             rust: stable
 
-          # 64-bit macOS x86_64
-          - target: x86_64-apple-darwin
-            platform: macos-latest
-            rust: 1.85.0 # MSRV
-          - target: x86_64-apple-darwin
-            platform: macos-latest
-            rust: stable
-
           # 64-bit Windows
           - target: x86_64-pc-windows-msvc
             platform: windows-latest
@@ -100,28 +75,17 @@ jobs:
       - run: ${{ matrix.deps }}
       - run: cargo test --target ${{ matrix.target }}
 
-  # Custom derive tests
-  test-derive:
+  # Test using `cargo careful`
+  test-careful:
     runs-on: ubuntu-latest
-    defaults:
-      run:
-        working-directory: zeroize_derive
-    strategy:
-      matrix:
-        rust:
-          - 1.85.0 # MSRV
-          - stable
     steps:
       - uses: actions/checkout@v7
-      - uses: RustCrypto/actions/cargo-cache@master
-      - uses: dtolnay/rust-toolchain@master
-        with:
-          toolchain: ${{ matrix.rust }}
-      - run: cargo test
-      - run: cargo test --release
+      - uses: dtolnay/rust-toolchain@nightly
+      - run: cargo install cargo-careful
+      - run: cargo careful test --all-features
 
   # Cross-compiled tests
-  cross:
+  test-cross:
     strategy:
       matrix:
         include:
@@ -148,8 +112,28 @@ jobs:
       - run: cross test --target ${{ matrix.target }}
       - run: cross test --target ${{ matrix.target }} --all-features
 
+  # Custom derive tests
+  test-derive:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: zeroize_derive
+    strategy:
+      matrix:
+        rust:
+          - 1.85.0 # MSRV
+          - stable
+    steps:
+      - uses: actions/checkout@v7
+      - uses: RustCrypto/actions/cargo-cache@master
+      - uses: dtolnay/rust-toolchain@master
+        with:
+          toolchain: ${{ matrix.rust }}
+      - run: cargo test
+      - run: cargo test --release
+
   # Test using `cargo miri`
-  miri:
+  test-miri:
     runs-on: ubuntu-latest
     env:
       MIRIFLAGS: "-Zmiri-symbolic-alignment-check -Zmiri-strict-provenance"
@@ -164,10 +148,10 @@ jobs:
         with:
           toolchain: nightly-2026-08-23
       - run: rustup component add miri
-      - run: cargo miri test --target ${{ matrix.target }} --all-features --lib
+      - run: cargo miri test --target ${{ matrix.target }} --all-features
 
   # Tests for x86-64 `simd` support
-  x86:
+  test-x86-simd:
     strategy:
       matrix:
         include:
@@ -186,3 +170,43 @@ jobs:
       - uses: RustCrypto/actions/cross-install@master
       - run: cargo test --target ${{ matrix.target }} --features simd
       - run: cargo test --target ${{ matrix.target }} --all-features
+
+  # Test WASM using `wasmtime`
+  test-wasm:
+    runs-on: ubuntu-latest
+    env:
+      CARGO_TARGET_WASM32_WASIP1_RUNNER: "wasmtime"
+    steps:
+      - uses: actions/checkout@v7
+      - uses: bytecodealliance/actions/wasmtime/setup@v1
+      - uses: dtolnay/rust-toolchain@master
+        with:
+          toolchain: stable
+          targets: wasm32-wasip1
+      - run: cargo test --target wasm32-wasip1 --all-features
+      - run: cargo test --target wasm32-wasip1 --all-features --release
+
+  minimal-versions:
+    uses: RustCrypto/actions/.github/workflows/minimal-versions.yml@master
+    with:
+      working-directory: ${{ github.workflow }}
+
+  no_std:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        rust:
+          - 1.85.0 # MSRV
+          - stable
+        target:
+          - armv7a-none-eabi
+          - thumbv7em-none-eabi
+          - wasm32-unknown-unknown
+    steps:
+      - uses: actions/checkout@v7
+      - uses: RustCrypto/actions/cargo-cache@master
+      - uses: dtolnay/rust-toolchain@master
+        with:
+          toolchain: ${{ matrix.rust }}
+          targets: ${{ matrix.target }}
+      - run: cargo build --no-default-features --target ${{ matrix.target }}

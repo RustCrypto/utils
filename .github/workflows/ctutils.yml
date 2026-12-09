@@ -3,6 +3,8 @@ name: ctutils
 on:
   pull_request:
     paths:
+      - ".codecov.yml"
+      - ".github/workflows/coverage.yml"
       - ".github/workflows/ctutils.yml"
       - "cmov/**"
       - "ctutils/**"
@@ -28,6 +30,11 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
+  coverage:
+    uses: ./.github/workflows/coverage.yml
+    with:
+      crate: ctutils
+
   build:
     runs-on: ubuntu-latest
     strategy:
@@ -47,6 +54,21 @@ jobs:
           targets: ${{ matrix.target }}
       - run: cargo build --target ${{ matrix.target }}
       - run: cargo build --target ${{ matrix.target }} --features alloc
+
+  checkct:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        overflow-checks: ["false", "true"]
+    env:
+      CARGO_PROFILE_RELEASE_OVERFLOW_CHECKS: ${{ matrix.overflow-checks }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: RustCrypto/cargo-checkct@main
+        with:
+          directory: ctutils
+          timeout: 120
+          checks: control-flow,memory-access,dividend,divisor
 
   minimal-versions:
     uses: RustCrypto/actions/.github/workflows/minimal-versions.yml@master
@@ -71,6 +93,9 @@ jobs:
       - run: cargo test --features subtle
       - run: cargo test --all-features
       - run: cargo test --all-features --release
+      - run: cargo test --all-features --release
+        env:
+          CARGO_PROFILE_RELEASE_OVERFLOW_CHECKS: true
 
   # Test using `cargo careful`
   test-careful:

@@ -1,33 +1,9 @@
+use crate::primitives::bitle;
 use crate::{CtAssign, CtAssignSlice, CtEq, CtEqSlice, CtSelectUsingCtAssign};
 use core::ops::{BitAnd, BitAndAssign, BitOr, BitOrAssign, BitXor, BitXorAssign, Not};
 
 #[cfg(feature = "subtle")]
 use crate::CtSelect;
-
-/// Bitwise less-than-or equal: returns `1` if `x <= y`, and otherwise returns `0`.
-///
-/// See "Hacker's Delight" 2nd edition, section 2-12 (Comparison predicates)
-macro_rules! bitle {
-    ($x:expr, $y:expr, $bits:expr) => {
-        (((!$x) | $y) & (($x ^ $y) | !($y.wrapping_sub($x)))) >> ($bits - 1)
-    };
-}
-
-/// Bitwise less-than: returns `1` if `x < y`, and otherwise returns `0`.
-///
-/// See "Hacker's Delight" 2nd edition, section 2-12 (Comparison predicates)
-macro_rules! bitlt {
-    ($x:expr, $y:expr, $bits:expr) => {
-        (((!$x) & $y) | (((!$x) | $y) & $x.wrapping_sub($y))) >> ($bits - 1)
-    };
-}
-
-/// Bitwise non-zero: returns `1` if `x != 0`, and otherwise returns `0`.
-macro_rules! bitnz {
-    ($value:expr, $bits:expr) => {
-        ($value | $value.wrapping_neg()) >> ($bits - 1)
-    };
-}
 
 /// Constant-time analogue of `bool` providing a "best effort" optimization barrier.
 ///
@@ -56,7 +32,15 @@ impl Choice {
     #[inline]
     #[must_use]
     pub const fn and(self, rhs: Choice) -> Choice {
-        Self(self.0 & rhs.0)
+        #[cfg(all(target_arch = "arm", not(target_has_atomic = "ptr")))]
+        {
+            // Keep loop-carried predicates from becoming a short-circuiting boolean.
+            Self(self.to_u8() & rhs.to_u8())
+        }
+        #[cfg(not(all(target_arch = "arm", not(target_has_atomic = "ptr"))))]
+        {
+            Self(self.0 & rhs.0)
+        }
     }
 
     /// Apply an `or` conditional to the given [`Choice`]s.
@@ -139,14 +123,22 @@ impl Choice {
     #[inline]
     #[must_use]
     pub const fn from_u8_lt(x: u8, y: u8) -> Self {
-        Self::from_u8_lsb(bitlt!(x, y, u8::BITS))
+        // On Thumb-1, constant specialization can turn a narrow comparison into a branch.
+        #[cfg(all(target_arch = "arm", not(target_has_atomic = "ptr")))]
+        {
+            Self::from_u32_lt(x as u32, y as u32)
+        }
+        #[cfg(not(all(target_arch = "arm", not(target_has_atomic = "ptr"))))]
+        {
+            Self::from_u8_lsb(crate::primitives::bitlt!(x, y, u8::BITS))
+        }
     }
 
     /// Returns [`Choice::TRUE`] if `value != 0`, and [`Choice::FALSE`] otherwise.
     #[inline]
     #[must_use]
     pub const fn from_u8_nz(value: u8) -> Self {
-        Self::from_u8_lsb(bitnz!(value, u8::BITS))
+        crate::primitives::nz_u8(value)
     }
 
     // u16
@@ -176,14 +168,22 @@ impl Choice {
     #[inline]
     #[must_use]
     pub const fn from_u16_lt(x: u16, y: u16) -> Self {
-        Self::from_u16_lsb(bitlt!(x, y, u16::BITS))
+        // Use the same hardening as the word-sized comparison on Thumb-1.
+        #[cfg(all(target_arch = "arm", not(target_has_atomic = "ptr")))]
+        {
+            Self::from_u32_lt(x as u32, y as u32)
+        }
+        #[cfg(not(all(target_arch = "arm", not(target_has_atomic = "ptr"))))]
+        {
+            Self::from_u16_lsb(crate::primitives::bitlt!(x, y, u16::BITS))
+        }
     }
 
     /// Returns [`Choice::TRUE`] if `value != 0`, and [`Choice::FALSE`] otherwise.
     #[inline]
     #[must_use]
     pub const fn from_u16_nz(value: u16) -> Self {
-        Self::from_u16_lsb(bitnz!(value, u16::BITS))
+        crate::primitives::nz_u16(value)
     }
 
     // u32
@@ -199,7 +199,7 @@ impl Choice {
     #[inline]
     #[must_use]
     pub const fn from_u32_le(x: u32, y: u32) -> Self {
-        Self::from_u32_lsb(bitle!(x, y, u32::BITS))
+        crate::primitives::le_u32(x, y)
     }
 
     /// Initialize from the least significant bit of a `u32`.
@@ -213,14 +213,14 @@ impl Choice {
     #[inline]
     #[must_use]
     pub const fn from_u32_lt(x: u32, y: u32) -> Self {
-        Self::from_u32_lsb(bitlt!(x, y, u32::BITS))
+        crate::primitives::lt_u32(x, y)
     }
 
     /// Returns [`Choice::TRUE`] if `value != 0`, and [`Choice::FALSE`] otherwise.
     #[inline]
     #[must_use]
     pub const fn from_u32_nz(value: u32) -> Self {
-        Self::from_u32_lsb(bitnz!(value, u32::BITS))
+        crate::primitives::nz_u32(value)
     }
 
     // u64
@@ -236,7 +236,7 @@ impl Choice {
     #[inline]
     #[must_use]
     pub const fn from_u64_le(x: u64, y: u64) -> Self {
-        Self::from_u64_lsb(bitle!(x, y, u64::BITS))
+        crate::primitives::le_u64(x, y)
     }
 
     /// Initialize from the least significant bit of a `u64`.
@@ -250,14 +250,14 @@ impl Choice {
     #[inline]
     #[must_use]
     pub const fn from_u64_lt(x: u64, y: u64) -> Self {
-        Self::from_u64_lsb(bitlt!(x, y, u64::BITS))
+        crate::primitives::lt_u64(x, y)
     }
 
     /// Returns [`Choice::TRUE`] if `value != 0`, and [`Choice::FALSE`] otherwise.
     #[inline]
     #[must_use]
     pub const fn from_u64_nz(value: u64) -> Self {
-        Self::from_u64_lsb(bitnz!(value, u64::BITS))
+        crate::primitives::nz_u64(value)
     }
 
     // u128
@@ -273,7 +273,14 @@ impl Choice {
     #[inline]
     #[must_use]
     pub const fn from_u128_le(x: u128, y: u128) -> Self {
-        Self::from_u128_lsb(bitle!(x, y, u128::BITS))
+        #[cfg(target_pointer_width = "32")]
+        {
+            Self::from_u128_lt(y, x).not()
+        }
+        #[cfg(not(target_pointer_width = "32"))]
+        {
+            Self::from_u128_lsb(bitle!(x, y, u128::BITS))
+        }
     }
 
     /// Initialize from the least significant bit of a `u128`.
@@ -287,14 +294,36 @@ impl Choice {
     #[inline]
     #[must_use]
     pub const fn from_u128_lt(x: u128, y: u128) -> Self {
-        Self::from_u128_lsb(bitlt!(x, y, u128::BITS))
+        #[cfg(target_pointer_width = "32")]
+        {
+            Self::from_u128_lt_halves(x, y)
+        }
+        #[cfg(not(target_pointer_width = "32"))]
+        {
+            Self::from_u128_lsb(crate::primitives::bitlt!(x, y, u128::BITS))
+        }
+    }
+
+    #[cfg(any(target_pointer_width = "32", test))]
+    #[inline]
+    #[allow(clippy::cast_possible_truncation)]
+    const fn from_u128_lt_halves(x: u128, y: u128) -> Self {
+        // Full-width subtraction can introduce conditional borrow propagation.
+        // Keep the half-width predicates opaque so LLVM cannot combine them into a short-circuiting
+        // multiword comparison.
+        let x_hi = (x >> 64) as u64;
+        let y_hi = (y >> 64) as u64;
+        let hi_lt = Self::from_u64_lt(x_hi, y_hi).to_u8();
+        let hi_eq = Self::from_u64_eq(x_hi, y_hi).to_u8();
+        let lo_lt = Self::from_u64_lt(x as u64, y as u64).to_u8();
+        Self::from_u8_lsb(hi_lt | (hi_eq & lo_lt))
     }
 
     /// Returns [`Choice::TRUE`] if `value != 0`, and [`Choice::FALSE`] otherwise.
     #[inline]
     #[must_use]
     pub const fn from_u128_nz(value: u128) -> Self {
-        Self::from_u128_lsb(bitnz!(value, u128::BITS))
+        crate::primitives::nz_u128(value)
     }
 
     //
@@ -429,7 +458,7 @@ impl Choice {
     #[inline]
     #[must_use]
     pub const fn to_u8_mask(self) -> u8 {
-        self.0.wrapping_neg()
+        self.to_u8().wrapping_neg()
     }
 
     /// Create a `u16` bitmask.
@@ -440,7 +469,7 @@ impl Choice {
     #[inline]
     #[must_use]
     pub const fn to_u16_mask(self) -> u16 {
-        (self.0 as u16).wrapping_neg()
+        (self.to_u8() as u16).wrapping_neg()
     }
 
     /// Create a `u32` bitmask.
@@ -451,7 +480,7 @@ impl Choice {
     #[inline]
     #[must_use]
     pub const fn to_u32_mask(self) -> u32 {
-        (self.0 as u32).wrapping_neg()
+        (self.to_u8() as u32).wrapping_neg()
     }
 
     /// Create a `u64` bitmask.
@@ -462,7 +491,7 @@ impl Choice {
     #[inline]
     #[must_use]
     pub const fn to_u64_mask(self) -> u64 {
-        (self.0 as u64).wrapping_neg()
+        (self.to_u8() as u64).wrapping_neg()
     }
 
     /// Create a `u128` bitmask.
@@ -473,7 +502,7 @@ impl Choice {
     #[inline]
     #[must_use]
     pub const fn to_u128_mask(self) -> u128 {
-        (self.0 as u128).wrapping_neg()
+        (self.to_u8() as u128).wrapping_neg()
     }
 }
 
@@ -622,7 +651,7 @@ impl subtle::ConstantTimeEq for Choice {
 #[cfg(test)]
 mod tests {
     use super::Choice;
-    use crate::{CtEq, CtSelect};
+    use crate::{CtEq, CtGt, CtLt, CtSelect};
 
     #[test]
     fn ct_eq() {
@@ -855,6 +884,38 @@ mod tests {
         assert!(Choice::from_u128_lt(1, 0).eq(Choice::FALSE).to_bool());
         assert!(Choice::from_u128_lt(1, 1).eq(Choice::FALSE).to_bool());
         assert!(Choice::from_u128_lt(1, 2).eq(Choice::TRUE).to_bool());
+    }
+
+    #[test]
+    fn from_u128_comparison_boundaries() {
+        const LT: Choice = Choice::from_u128_lt_halves((1 << 96) - 1, 1 << 96);
+        const LE: Choice = Choice::from_u128_le(1 << 64, 1 << 64);
+        assert!(LT.to_bool());
+        assert!(LE.to_bool());
+
+        let values = [
+            0,
+            1,
+            (1 << 32) - 1,
+            1 << 32,
+            (1 << 64) - 1,
+            1 << 64,
+            (1 << 64) + 1,
+            (1 << 96) - 1,
+            1 << 96,
+            u128::MAX - 1,
+            u128::MAX,
+        ];
+
+        for x in values {
+            for y in values {
+                assert_eq!(x < y, Choice::from_u128_lt_halves(x, y).to_bool());
+                assert_eq!(x < y, Choice::from_u128_lt(x, y).to_bool());
+                assert_eq!(x <= y, Choice::from_u128_le(x, y).to_bool());
+                assert_eq!(x < y, x.ct_lt(&y).to_bool());
+                assert_eq!(x > y, x.ct_gt(&y).to_bool());
+            }
+        }
     }
 
     #[test]

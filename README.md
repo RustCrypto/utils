@@ -30,8 +30,8 @@ This repository contains various utility crates used in the RustCrypto project.
 
 All crates licensed under either of
 
- * [Apache License, Version 2.0](http://www.apache.org/licenses/LICENSE-2.0)
- * [MIT license](http://opensource.org/licenses/MIT)
+ * [Apache License, Version 2.0](https://www.apache.org/licenses/LICENSE-2.0)
+ * [MIT license](https://opensource.org/license/mit)
 
 at your option.
 
@@ -67,4 +67,4 @@ Unless you explicitly state otherwise, any contribution intentionally submitted 
 
 [//]: # (misc)
 
-[Wycheproof]: https://github.com/google/wycheproof
+[Wycheproof]: https://github.com/C2SP/wycheproof

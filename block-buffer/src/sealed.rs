@@ -19,7 +19,7 @@ pub trait Sealed {
 
     const NAME: &'static str;
 
-    fn get_pos<N: ArraySize>(buf: &Block<N>, pos: &Self::Pos) -> usize;
+    unsafe fn get_pos<N: ArraySize>(buf: &Block<N>, pos: &Self::Pos) -> usize;
 
     fn set_pos<N: ArraySize>(buf: &mut Block<N>, pos: &mut Self::Pos, val: usize);
 
@@ -36,7 +36,7 @@ impl Sealed for super::Eager {
     type Overhead = U0;
     const NAME: &'static str = "BlockBuffer<Eager>";
 
-    fn get_pos<N: ArraySize>(buf: &Block<N>, _pos: &Self::Pos) -> usize {
+    unsafe fn get_pos<N: ArraySize>(buf: &Block<N>, _pos: &Self::Pos) -> usize {
         // SAFETY: last byte in `buf` for eager hashes is always properly initialized
         let pos = unsafe {
             let buf_ptr = buf.as_ptr().cast::<u8>();
@@ -73,7 +73,7 @@ impl Sealed for super::Lazy {
     type Overhead = U1;
     const NAME: &'static str = "BlockBuffer<Lazy>";
 
-    fn get_pos<N: ArraySize>(_buf_val: &Block<N>, pos: &Self::Pos) -> usize {
+    unsafe fn get_pos<N: ArraySize>(_buf_val: &Block<N>, pos: &Self::Pos) -> usize {
         *pos as usize
     }
 

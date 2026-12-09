@@ -1,0 +1,27 @@
+coverage:
+  status:
+    project:
+      default:
+        informational: true
+    patch:
+      default:
+        informational: true
+
+comment:
+  layout: "header, diff, components, files"
+
+flag_management:
+  default_rules:
+    carryforward: true
+
+component_management:
+  individual_components:
+    - component_id: cmov
+      paths:
+        - cmov/src/**
+    - component_id: ctutils
+      paths:
+        - ctutils/src/**
+    - component_id: zeroize
+      paths:
+        - zeroize/src/**

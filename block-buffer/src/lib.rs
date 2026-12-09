@@ -234,7 +234,9 @@ impl<BS: BlockSizes, K: BufferKind> BlockBuffer<BS, K> {
     /// Return current cursor position.
     #[inline(always)]
     pub fn get_pos(&self) -> usize {
-        let pos = K::get_pos(&self.buffer, &self.pos);
+        // SAFETY: lazy buffers read `self.pos` which is always safe, while eager buffers
+        // read last byte of `self.buffer` which is properly initialized at this point
+        let pos = unsafe { K::get_pos(&self.buffer, &self.pos) };
         if !K::invariant(pos, BS::USIZE) {
             debug_assert!(false);
             // SAFETY: `pos` never breaks the invariant

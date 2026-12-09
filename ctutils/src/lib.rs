@@ -126,6 +126,8 @@ mod choice;
 mod ct_option;
 mod traits;
 
+pub mod primitives;
+
 pub use choice::Choice;
 pub use ct_option::CtOption;
 pub use traits::{
@@ -133,6 +135,7 @@ pub use traits::{
     ct_eq::{CtEq, CtEqSlice},
     ct_find::CtFind,
     ct_gt::CtGt,
+    ct_index::CtIndex,
     ct_lookup::CtLookup,
     ct_lt::CtLt,
     ct_neg::CtNeg,
