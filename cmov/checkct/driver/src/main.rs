@@ -17,8 +17,19 @@ fn panic(_info: &core::panic::PanicInfo) -> ! {
 }
 
 /// The analysis of a path stops when it reaches this function.
-#[unsafe(no_mangle)]
+#[cfg_attr(
+    all(target_arch = "wasm32", target_os = "unknown"),
+    unsafe(export_name = "__checkct_wasm_panic_v1")
+)]
+#[cfg_attr(
+    not(all(target_arch = "wasm32", target_os = "unknown")),
+    unsafe(no_mangle)
+)]
 #[inline(never)]
 pub extern "C" fn __checkct_panic() -> ! {
+    #[cfg(all(target_arch = "wasm32", target_os = "unknown"))]
+    core::arch::wasm32::unreachable();
+
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     loop {}
 }

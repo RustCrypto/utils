@@ -48,7 +48,7 @@ architectures:
 - `thumbv7` ⚙️(with checks for `thumbv7em` ✅)
 - `x86` ⚙️
 - `x86_64` ⚙️✅
-- `wasm32`
+- `wasm32` ✅ (wasmcop checks via cranelift/singlepass)
 
 ⚙️: indicates platforms with `asm!`-backed constant-time operations
 
