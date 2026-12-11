@@ -5,16 +5,52 @@
 //! the traits of rand_core 0.10, 0.9 and 0.6.
 #![allow(dead_code)]
 
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 #[unsafe(no_mangle)]
 #[inline(never)]
 pub fn __checkct_private_rand() -> u8 {
     unsafe { core::ptr::read_volatile(0xcafe as *const u8) }
 }
 
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 #[unsafe(no_mangle)]
 #[inline(never)]
 pub fn __checkct_public_rand() -> u8 {
     unsafe { core::ptr::read_volatile(0xf00d as *const u8) }
+}
+
+#[cfg(all(target_arch = "wasm32", target_os = "unknown"))]
+pub use wasm::{__checkct_private_rand, __checkct_public_rand};
+
+#[cfg(all(target_arch = "wasm32", target_os = "unknown"))]
+mod wasm {
+    #[link(wasm_import_module = "wasi_snapshot_preview1")]
+    unsafe extern "C" {
+        fn random_get(buf: *mut u8, len: usize) -> u32;
+    }
+
+    #[link(wasm_import_module = "wasmcop")]
+    unsafe extern "C" {
+        fn declassify_i32(value: u32) -> u32;
+    }
+
+    // Wasmcop marks the bytes supplied by random_get as secret. The export also
+    // identifies a driver that has migrated from the native symbolic RNG hooks.
+    #[unsafe(export_name = "__checkct_wasm_private_rand_v1")]
+    pub extern "C" fn __checkct_private_rand() -> u8 {
+        let mut byte = 0;
+        // SAFETY: byte is writable for the entire one-byte request.
+        if unsafe { random_get(&mut byte, 1) } != 0 {
+            core::arch::wasm32::unreachable();
+        }
+        byte
+    }
+
+    pub fn __checkct_public_rand() -> u8 {
+        let byte = __checkct_private_rand();
+        // SAFETY: the hook accepts every i32 and returns the same bits as public.
+        unsafe { declassify_i32(u32::from(byte)) as u8 }
+    }
 }
 
 #[allow(unused_imports)]

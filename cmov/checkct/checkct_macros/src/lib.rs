@@ -2,6 +2,7 @@ use proc_macro::TokenStream;
 use proc_macro2::{Literal, Span};
 use quote::quote;
 use syn::{
+    ext::IdentExt,
     parse::{Parse, ParseStream},
     parse_macro_input, Error, Ident, ItemFn, LitStr, Result, Token,
 };
@@ -46,19 +47,32 @@ pub fn checkct(args: TokenStream, input: TokenStream) -> TokenStream {
 
     let item_fn = parse_macro_input!(input as ItemFn);
     let name = &item_fn.sig.ident;
+    let plain_name = name.unraw();
 
     let entrypoint_descriptor_name = Ident::new(
-        &format!("__checkct_entrypoint_descriptor__{name}"),
+        &format!("__checkct_entrypoint_descriptor__{plain_name}"),
         Span::call_site(),
     );
     let entrypoint_descriptor_type = Ident::new(
-        &format!("__CheckctEntrypointDescriptor__{name}"),
+        &format!("__CheckctEntrypointDescriptor__{plain_name}"),
         Span::call_site(),
     );
 
     quote! {
+        // Wasmcop calls Wasm exports. Keep the original Rust function (and its attributes)
+        // intact, and use a C-ABI wrapper to expose the same fn() that the ELF note names.
+        #[cfg(all(target_arch = "wasm32", target_os = "unknown"))]
+        const _: () = {
+            #[unsafe(export_name = concat!("__checkct_wasm__", module_path!(), "::", stringify!(#plain_name)))]
+            pub extern "C" fn entrypoint() {
+                let f: fn() = #name;
+                f();
+            }
+        };
+
         // The descriptor is laid out as an ELF note (which binsec parses), since it is stored
         // in a note section by default. It ends with the address of the entrypoint.
+        #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
         #[doc(hidden)]
         #[allow(non_camel_case_types, dead_code)]
         #[repr(C, packed(4))]
@@ -74,6 +88,7 @@ pub fn checkct(args: TokenStream, input: TokenStream) -> TokenStream {
         // function if it is unused. Moreover this variable name has a special format which allows
         // cargo-checkct to find it.
         // Make sure that the descriptor link section is kept by the linker.
+        #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
         #[unsafe(link_section = #descriptor_link_section)]
         #[used]
         pub static #entrypoint_descriptor_name: #entrypoint_descriptor_type =
