@@ -2,6 +2,7 @@
 target = [
     "aarch64-unknown-none",
     "riscv32imac-unknown-none-elf",
+    "riscv64gc-unknown-none-elf",
     "thumbv6m-none-eabi",
     "thumbv7em-none-eabihf",
     "x86_64-unknown-linux-gnu",
