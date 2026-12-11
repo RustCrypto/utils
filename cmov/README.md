@@ -41,9 +41,9 @@ This crate is designed to operate in constant-time on the following CPU
 architectures:
 
 - `arm` (32-bit) ⚙️
-- `aarch64` ⚙️
+- `aarch64` ⚙️✅
 - `riscv32` ⚙️✅
-- `riscv64` ⚙️
+- `riscv64` ⚙️✅
 - `thumbv6` ⚙️✅
 - `thumbv7` ⚙️(with checks for `thumbv7em` ✅)
 - `x86` ⚙️
@@ -132,7 +132,7 @@ dual licensed as above, without any additional terms or conditions.
 [predication]: https://en.wikipedia.org/wiki/Predication_(computer_architecture)
 [x86-cmov-conversion]: https://dsprenkels.com/cmov-conversion.html
 [`ctutils`]: https://docs.rs/ctutils
-[`cargo checkct`]: https://github.com/Ledger-Donjon/cargo-checkct
+[`cargo checkct`]: https://github.com/RustCrypto/cargo-checkct
 [BINSEC]: https://binsec.github.io/
 [file a security advisory]: https://github.com/RustCrypto/utils/security/advisories/new
 [RUSTSEC-2026-0003]: https://rustsec.org/advisories/RUSTSEC-2026-0003.html
