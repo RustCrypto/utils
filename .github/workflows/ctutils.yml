@@ -64,7 +64,7 @@ jobs:
       CARGO_PROFILE_RELEASE_OVERFLOW_CHECKS: ${{ matrix.overflow-checks }}
     steps:
       - uses: actions/checkout@v7
-      - uses: RustCrypto/ctverify@25b8ca659e9986eaa238d98603e21d9a4f0e0aedc5e961fafee348b5adfbef98
+      - uses: RustCrypto/ctverify@7fde437aaf45113566e59fd74ab1a0e29fe88e71749800644fc089d0bf36f509
         with:
           directory: ctutils
 

@@ -9,7 +9,7 @@ repository = "https://github.com/RustCrypto/utils"
 license = "Apache-2.0 OR MIT"
 keywords = ["constant-time", "crypto", "intrinsics"]
 categories = ["cryptography", "no-std"]
-exclude = ["checkct"]
+exclude = ["ctverify"]
 description = """
 Constant-time utility library with selection and equality testing support targeting cryptographic
 applications. Supports `const fn` where appropriate. Built on the `cmov` crate which provides

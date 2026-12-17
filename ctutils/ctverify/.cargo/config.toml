@@ -18,3 +18,7 @@ rustflags = [
 unstable-options = true
 build-std = ["core", "panic_abort"]
 build-std-features = ["compiler-builtins-mem"]
+
+# The generated driver has its own workspace. Test the local cmov crate.
+[patch.crates-io]
+cmov = { path = "../../cmov" }
