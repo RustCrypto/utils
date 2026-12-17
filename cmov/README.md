@@ -48,13 +48,12 @@ architectures:
 - `thumbv7` ⚙️(with checks for `thumbv7em` ✅)
 - `x86` ⚙️
 - `x86_64` ⚙️✅
-- `wasm32` ✅ (wasmcop checks via cranelift/singlepass)
+- `wasm32`
 
 ⚙️: indicates platforms with `asm!`-backed constant-time operations
 
-✅: indicates architectures where we use [`cargo checkct`] / [BINSEC] in CI to
-ensure that, for functions with `checkct` assertions, changes do not introduce
-variable-time operations.
+✅ indicates architectures where CI uses [`ctverify`] and [BINSEC] to check
+the operations covered by our verification driver.
 
 Please [file a security advisory] if you notice non-constant-time CPU
 instructions (e.g. branches, secret-dependent address calculations) being
@@ -132,7 +131,7 @@ dual licensed as above, without any additional terms or conditions.
 [predication]: https://en.wikipedia.org/wiki/Predication_(computer_architecture)
 [x86-cmov-conversion]: https://dsprenkels.com/cmov-conversion.html
 [`ctutils`]: https://docs.rs/ctutils
-[`cargo checkct`]: https://github.com/RustCrypto/cargo-checkct
+[`ctverify`]: https://github.com/RustCrypto/ctverify
 [BINSEC]: https://binsec.github.io/
 [file a security advisory]: https://github.com/RustCrypto/utils/security/advisories/new
 [RUSTSEC-2026-0003]: https://rustsec.org/advisories/RUSTSEC-2026-0003.html
