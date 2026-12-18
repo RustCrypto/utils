@@ -48,7 +48,7 @@ architectures:
 - `thumbv7` ⚙️(with checks for `thumbv7em` ✅)
 - `x86` ⚙️
 - `x86_64` ⚙️✅
-- `wasm32`
+- `wasm32` (sampled with [Wasmcop] on Cranelift and Singlepass)
 
 ⚙️: indicates platforms with `asm!`-backed constant-time operations
 
@@ -133,6 +133,7 @@ dual licensed as above, without any additional terms or conditions.
 [`ctutils`]: https://docs.rs/ctutils
 [`ctverify`]: https://github.com/RustCrypto/ctverify
 [BINSEC]: https://binsec.github.io/
+[Wasmcop]: https://github.com/jedisct1/wasmcop
 [file a security advisory]: https://github.com/RustCrypto/utils/security/advisories/new
 [RUSTSEC-2026-0003]: https://rustsec.org/advisories/RUSTSEC-2026-0003.html
 [GHSA-3rjw-m598-pq24]: https://github.com/RustCrypto/utils/security/advisories/GHSA-3rjw-m598-pq24
