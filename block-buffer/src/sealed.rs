@@ -48,6 +48,7 @@ impl Sealed for super::Eager {
 
     #[allow(clippy::cast_possible_truncation)]
     fn set_pos<N: ArraySize>(buf: &mut Block<N>, _pos: &mut Self::Pos, val: usize) {
+        const { assert!(N::USIZE != 0) }
         debug_assert!(u8::try_from(val).is_ok());
         // SAFETY: we write to the last byte of `buf` which is always safe
         unsafe {
