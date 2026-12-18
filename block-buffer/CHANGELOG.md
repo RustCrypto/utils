@@ -6,9 +6,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## 0.12.3 (UNRELEASED)
 ### Changed
-- Added compile time assert against `U0` in `<Eager as Sealed>::set_pos` ([#1642])
+- Use `BlockSizes` bound instead of `ArraySize` in the `Sealed` trait methods ([#1643])
 
-[#1642]: https://github.com/RustCrypto/utils/pull/1642
+[#1643]: https://github.com/RustCrypto/utils/pull/1643
 
 ## 0.12.2 (2026-12-07)
 ### Changed
