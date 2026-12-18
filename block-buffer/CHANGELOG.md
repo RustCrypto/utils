@@ -6,7 +6,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## 0.12.3 (UNRELEASED)
 ### Changed
-- Use `BlockSize` bound instead of `ArraySize` in the `Sealed` trait methods ([#1643])
+- Use `BlockSizes` bound instead of `ArraySize` in the `Sealed` trait methods ([#1643])
 
 [#1643]: https://github.com/RustCrypto/utils/pull/1643
 
