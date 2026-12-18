@@ -56,7 +56,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
-      - uses: RustCrypto/ctverify@7fde437aaf45113566e59fd74ab1a0e29fe88e71749800644fc089d0bf36f509
+      - uses: RustCrypto/ctverify@278eef9dbc809e314d81b4f533cc829ed57be433153e372ad96a7f7f814754a7 # v0.1.0
         with:
           directory: cmov
 
