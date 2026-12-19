@@ -43,9 +43,15 @@ macro_rules! positive_nonzero_check {
         pub fn $name() {
             black_box(PublicRng.next_u32());
             let value = private_integer!($signed);
-            black_box(
-                Choice::$nz((value & !(value >> (<$signed>::BITS - 1))) as $unsigned).to_u8(),
-            );
+            let mask = !(value >> (<$signed>::BITS - 1));
+            // On Wasm, LLVM can turn the i128 mask into two selects before
+            // the nonzero constructor runs. Keep the mask itself opaque.
+            let mask = if cfg!(target_arch = "wasm32") && <$signed>::BITS == 128 {
+                black_box(mask)
+            } else {
+                mask
+            };
+            black_box(Choice::$nz((value & mask) as $unsigned).to_u8());
         }
     };
 }
