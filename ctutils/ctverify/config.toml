@@ -5,4 +5,4 @@ targets = [
     "thumbv7em-none-eabihf",
     "x86_64-unknown-linux-gnu",
 ]
-overflow-checks = [false, true]
+overflow-checks = "both"

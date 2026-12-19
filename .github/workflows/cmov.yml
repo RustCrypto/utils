@@ -60,7 +60,7 @@ jobs:
         backend: [binsec, wasmcop]
     steps:
       - uses: actions/checkout@v7
-      - uses: RustCrypto/ctverify@916f3415546f383ea98fb92f54c3e882db9901ddc5bdd3494802ddb0055d016e # v0.2.0
+      - uses: RustCrypto/ctverify@master
         with:
           backend: ${{ matrix.backend }}
           directory: cmov

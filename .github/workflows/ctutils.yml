@@ -12,6 +12,12 @@ on:
   push:
     branches: master
   workflow_dispatch:
+    inputs:
+      backend:
+        description: ctverify backend
+        type: choice
+        options: [binsec, wasmcop]
+        default: binsec
 
 permissions:
   contents: read
@@ -59,8 +65,9 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
-      - uses: RustCrypto/ctverify@278eef9dbc809e314d81b4f533cc829ed57be433153e372ad96a7f7f814754a7 # v0.1.0
+      - uses: RustCrypto/ctverify@master
         with:
+          backend: ${{ inputs.backend || 'binsec' }}
           directory: ctutils
 
   minimal-versions:
