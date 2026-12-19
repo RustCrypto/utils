@@ -2,6 +2,17 @@
 
 use super::*;
 
+#[inline(always)]
+fn add_count(count: u32, zeros: u32) -> u32 {
+    // Each scan counts at most 16 * 64 bits. Wasm still emits a branch
+    // for the driver's overflow check even though the sum fits in u32.
+    if cfg!(target_arch = "wasm32") {
+        count.wrapping_add(zeros)
+    } else {
+        count + zeros
+    }
+}
+
 macro_rules! predicate_checks {
     ($module:ident, $ty:ty, $eq:ident, $le:ident, $lt:ident, $nz:ident, $select:ident,
         $leading:ident, $trailing:ident) => {
@@ -77,7 +88,8 @@ macro_rules! predicate_checks {
                 while i > 0 {
                     i -= 1;
                     let value = limbs[i];
-                    count += all_zero.select_u32(0, ctutils::primitives::$leading(value));
+                    let zeros = all_zero.select_u32(0, ctutils::primitives::$leading(value));
+                    count = add_count(count, zeros);
                     // Match callers with their own scalar predicate helpers: do not
                     // rely on the comparison constructor's separate hardening here.
                     let bit = (value | value.wrapping_neg()) >> (<$ty>::BITS - 1);
@@ -98,7 +110,8 @@ macro_rules! predicate_checks {
                 let mut i = 0;
                 while i < limbs.len() {
                     let value = limbs[i];
-                    count += all_zero.select_u32(0, ctutils::primitives::$trailing(value));
+                    let zeros = all_zero.select_u32(0, ctutils::primitives::$trailing(value));
+                    count = add_count(count, zeros);
                     // Match callers with their own scalar predicate helpers: do not
                     // rely on the comparison constructor's separate hardening here.
                     let bit = (value | value.wrapping_neg()) >> (<$ty>::BITS - 1);

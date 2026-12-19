@@ -55,7 +55,7 @@ architectures:
 - `thumbv7` (with checks for `thumbv7em` ✅)
 - `x86`️
 - `x86_64` ✅
-- `wasm32`
+- `wasm32` (sampled with [Wasmcop] on Cranelift and Singlepass)
 
 ✅ indicates architectures where CI uses [`ctverify`] and [BINSEC] to check
 the operations covered by our verification driver.
@@ -128,5 +128,6 @@ dual licensed as above, without any additional terms or conditions.
 [`crypto-bigint`]: https://docs.rs/crypto-bigint
 [`ctverify`]: https://github.com/RustCrypto/ctverify
 [BINSEC]: https://binsec.github.io/
+[Wasmcop]: https://github.com/jedisct1/wasmcop
 [file a security advisory]: https://github.com/RustCrypto/utils/security/advisories/new
 [RUSTSEC-2026-0385]: https://rustsec.org/advisories/RUSTSEC-2026-0385.html

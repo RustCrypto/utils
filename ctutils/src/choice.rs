@@ -32,13 +32,14 @@ impl Choice {
     #[inline]
     #[must_use]
     pub const fn and(self, rhs: Choice) -> Choice {
-        #[cfg(all(target_arch = "arm", not(target_has_atomic = "ptr")))]
-        {
+        if cfg!(any(
+            target_arch = "wasm32",
+            all(target_arch = "arm", not(target_has_atomic = "ptr"))
+        )) {
             // Keep loop-carried predicates from becoming a short-circuiting boolean.
+            // Wasmer Singlepass lowers Wasm `select` to a conditional branch.
             Self(self.to_u8() & rhs.to_u8())
-        }
-        #[cfg(not(all(target_arch = "arm", not(target_has_atomic = "ptr"))))]
-        {
+        } else {
             Self(self.0 & rhs.0)
         }
     }
@@ -323,6 +324,11 @@ impl Choice {
     #[inline]
     #[must_use]
     pub const fn from_u128_nz(value: u128) -> Self {
+        // Hide the range of shifted or masked inputs so LLVM doesn't use
+        // Wasm `select` to choose between comparisons of the two halves.
+        #[cfg(target_arch = "wasm32")]
+        let value = core::hint::black_box(value);
+
         crate::primitives::nz_u128(value)
     }
 
