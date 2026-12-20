@@ -1,18 +1,14 @@
 [package]
 name = "cpubits"
-version = "0.1.1"
+version = "0.2.0-pre"
 authors = ["RustCrypto Developers"]
 edition = "2024"
-rust-version = "1.85"
+rust-version = "1.95"
 documentation = "https://docs.rs/cpubits"
 repository = "https://github.com/RustCrypto/utils"
 license = "MIT OR Apache-2.0"
 categories = ["no-std"]
-description = """
-Compile-time detection heuristics for the optimal word size to use for the
-target CPU, which in some cases may differ from its address size a.k.a.
-`target_pointer_width`. Implemented as `macro_rules!`
-"""
+description = "Compile-time word size selection shared across crates"
 
 [lints.rust.unexpected_cfgs]
 level = "warn"
