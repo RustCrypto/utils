@@ -73,6 +73,35 @@ fn zeroize_bytes() {
 }
 
 #[test]
+fn zeroize_empty() {
+    // Empty slices have nothing to wipe; make sure zeroizing them is a no-op.
+    let mut empty_bytes: [u8; 0] = [];
+    empty_bytes.as_mut_slice().zeroize();
+    assert!(empty_bytes.is_empty());
+
+    let mut empty_words: [u32; 0] = [];
+    empty_words.as_mut_slice().zeroize();
+    assert!(empty_words.is_empty());
+
+    #[cfg(feature = "alloc")]
+    {
+        let mut empty_string = String::new();
+        empty_string.zeroize();
+        assert!(empty_string.is_empty());
+
+        let mut empty_vec = Vec::<u8>::new();
+        empty_vec.zeroize();
+        assert!(empty_vec.is_empty());
+
+        // A `String` with no spare capacity.
+        let mut full_string = String::from("abc");
+        assert_eq!(full_string.len(), full_string.capacity());
+        full_string.zeroize();
+        assert!(full_string.is_empty());
+    }
+}
+
+#[test]
 fn zeroize_on_drop_byte_arrays() {
     let mut arr = [ZeroizedOnDrop(42); 1];
     unsafe { ptr::drop_in_place(&raw mut arr) };

@@ -23,6 +23,12 @@ pub(crate) fn fill_slice<T: Copy>(dst: &mut [T], src: T) {
         return;
     }
 
+    // Nothing to wipe. Skipping also avoids a `memset` call on the dangling pointer of an
+    // empty slice, which is expensive on some platforms (see `zeroize_byte_ptr`).
+    if dst.is_empty() {
+        return;
+    }
+
     if HAS_ASM {
         dst.fill(src);
         optimization_barrier(dst);
@@ -42,6 +48,15 @@ pub(crate) fn fill_slice<T: Copy>(dst: &mut [T], src: T) {
 /// typed access or drop.
 #[inline]
 pub(crate) unsafe fn zeroize_byte_ptr(dst: *mut u8, len: usize) {
+    // Nothing to wipe. Skipping also avoids a libc `memset` call with length 0, e.g. for the
+    // spare capacity of a `String` or `Vec` whose length equals its capacity. When the pointer
+    // is dangling, as for an empty `String` or `Vec`, that call is very expensive on some
+    // platforms: glibc's AVX-512 `memset` uses a masked 64-byte store, which takes a slow
+    // assist when the page is not mapped.
+    if len == 0 {
+        return;
+    }
+
     if HAS_ASM {
         // SAFETY: the caller supplies exclusive access to `len` writable bytes.
         // `write_bytes` initializes every byte before constructing the slice.
