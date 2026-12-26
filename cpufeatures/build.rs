@@ -20,7 +20,6 @@ const X86: &[&str] = &[
 
 fn main() {
     println!("cargo::rerun-if-changed=build.rs");
-    println!("cargo::rerun-if-env-changed=RUSTC");
 
     // Listing features does not require the target's standard library.
     let (target, candidates): (_, &[&str]) = match env::var("CARGO_CFG_TARGET_ARCH")
